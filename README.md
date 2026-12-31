@@ -1,4 +1,6 @@
-# Pillar Cup
+![Gaming Warlords Grand Tourney](public/logo.png)
+
+# Gaming Warlords Grand Tourney
 
 A pixel-art tournament board for 2 to 4 players. The admin runs it, and anyone with the address watches live without an account.
 
@@ -15,6 +17,8 @@ A pixel-art tournament board for 2 to 4 players. The admin runs it, and anyone w
 3. Open http://localhost:8080, click **Admin** at the top and log in.
 
 Friends on the same network open `http://<your computer's IP address>:8080`.
+
+The container and data volume are still called `pillar-cup`, so updates keep your tournaments.
 
 ## Settings (`.env`)
 

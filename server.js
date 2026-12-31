@@ -1,5 +1,5 @@
 'use strict';
-// Pillar Cup server. Node only, no packages to install.
+// Gaming Warlords Grand Tourney server. Node only, no packages to install.
 const http = require('node:http'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 
 const PORT = Number(process.env.PORT) || 8080;
@@ -60,7 +60,7 @@ const kind = b => b.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')
   : /^GIF8[79]a/.test(b.subarray(0, 6).toString('latin1')) ? 'image/gif'
   : b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8, 12).toString('latin1') === 'WEBP' ? 'image/webp' : null;
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.png': 'image/png' };
 const files = new Map(); // only what ships in public/ can ever be served
 (function read(dir, url) {
   for (const f of fs.readdirSync(dir, { withFileTypes: true }))
@@ -136,5 +136,5 @@ const server = http.createServer((req, res) => handle(req, res).catch(e => {
   if (res.headersSent) return res.destroy();
   send(res, e instanceof Stop ? e.code : 500, { error: e instanceof Stop ? e.message : 'Something went wrong on the server.' }, undefined, e.code === 413 ? { Connection: 'close' } : {});
 }));
-server.listen(PORT, () => console.log(`Pillar Cup is running on port ${PORT}. Admin user: ${USER}`));
+server.listen(PORT, () => console.log(`Gaming Warlords Grand Tourney is running on port ${PORT}. Admin user: ${USER}`));
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { server.close(); server.closeAllConnections(); process.exit(0); });
