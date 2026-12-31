@@ -141,17 +141,23 @@ dialog form{display:grid;gap:16px}
 #ov .cov{width:min(420px,72vw);aspect-ratio:16/9;object-fit:cover;box-shadow:0 0 0 6px var(--white),0 0 0 12px var(--k)}
 .champ{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:12px}.champ img.h{width:clamp(170px,34vh,300px)}.champ img.cup{width:clamp(90px,18vh,150px)}
 @media(max-width:520px){.g .cov{aspect-ratio:3/1}}
+#snd{display:grid;place-items:center}#snd svg{width:24px;height:20px;fill:currentColor;shape-rendering:crispEdges}#snd[aria-expanded=true]{color:var(--gold)}
+#volpop{position:fixed;z-index:40;width:220px;padding:10px 14px 12px;color:var(--k)}#volpop>div{display:flex;justify-content:space-between}#volpop .t{padding:0;min-height:36px;font-size:16px}
+#vol{-webkit-appearance:none;appearance:none;display:block;width:100%;height:40px;margin:0;background:none;cursor:pointer}#vol::-webkit-slider-runnable-track{height:12px;background:var(--gold);box-shadow:inset 0 0 0 4px var(--k)}#vol::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:30px;margin-top:-9px;background:var(--white);box-shadow:inset 0 0 0 4px var(--k)}#vol::-moz-range-track{height:12px;background:var(--gold);box-shadow:inset 0 0 0 4px var(--k)}#vol::-moz-range-thumb{width:20px;height:30px;border:4px solid var(--k);border-radius:0;background:var(--white);box-sizing:border-box}
+.sb>p{margin-bottom:0}#rules{font-size:15px}#rules summary{cursor:pointer;width:max-content;min-height:32px;line-height:32px;color:#6b4a3a}#rules summary:hover{text-decoration:underline}
+#volp{font:400 26px/1 "Jersey 10",monospace}
 /* anyone with the address can watch here, so codes and passwords for viewers are not needed */
 #share,#code{display:none}
 input[type=password]{width:100%;border:0;background:var(--white);padding:10px 12px;min-height:48px;box-shadow:inset 0 0 0 4px var(--k);border-radius:0}
 </style></head><body>
-<claude-header class="bar"><button id="home" data-a="home" aria-label="Pillar Cup, all tournaments">Pillar Cup</button><span class="sp"></span><button id="snd" data-a="sound"></button><button id="full" data-a="full">Full screen</button></claude-header>
+<claude-header class="bar"><button id="home" data-a="home" aria-label="Pillar Cup, all tournaments">Pillar Cup</button><span class="sp"></span><button id="snd" data-a="sound" aria-haspopup="true" aria-expanded="false" aria-controls="volpop"></button><button id="full" data-a="full">Full screen</button></claude-header>
 <div id="stage" aria-hidden="true"><canvas id="cv"></canvas><h1 id="logo" hidden>Pillar Cup</h1><div id="tags"></div></div>
 
 <main id="main"><p class="note big" style="font-size:36px">Opening the arena…</p></main>
 
 <dialog id="dlg" class="box"></dialog>
 <div id="ov" role="dialog" aria-modal="true" aria-label="Results" hidden><canvas id="fx"></canvas><div id="ovin"></div></div>
+<div id="volpop" class="box" role="group" aria-label="Sound level" hidden><div><label for="vol">Sound</label><span id="volp"></span></div><input type="range" id="vol" min="0" max="100" step="5"><button class="t" id="mut" data-a="mut"></button></div>
 <div id="toast" role="status" hidden></div>
 <script>
 const HEAD='',BODY='';
@@ -217,15 +223,19 @@ const covImg=(g,c='cov')=>`<img class="${c}" alt="" src="${esc(cover(g))}" data-
 document.addEventListener('error',e=>{const t=e.target;if(t.tagName==='IMG'&&t.dataset.art){const a=t.dataset.art;delete t.dataset.art;t.src=artUrl(a)}},true);
 
 /* ---------- sound ---------- */
-let ac,mute=LS.get('mute',false),nb;
-const au=()=>{if(mute)return null;try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended'){ac.resume().catch(()=>{});if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null}return ac}catch{return null}};
-function tone(f,d=.1,at=0,type='square',v=.06,to){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
-function noise(d=.1,at=0,v=.1,fr=1200){const a=au();if(!a)return;if(!nb){nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const q=nb.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+at;s.buffer=nb;f.type='lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t);s.stop(t+d)}
+let ac,mute=LS.get('mute',false),vol=Math.min(100,Math.max(0,Number(LS.get('vol',50))||0)),master,nb;
+const au=()=>{if(mute||!vol)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=vol/100;master.connect(ac.destination)}if(ac.state==='suspended'){ac.resume().catch(()=>{});if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return null}return ac}catch{return null}};
+function tone(f,d=.1,at=0,type='square',v=.06,to){const a=au();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
+function noise(d=.1,at=0,v=.1,fr=1200){const a=au();if(!a)return;if(!nb){nb=a.createBuffer(1,a.sampleRate*2,a.sampleRate);const q=nb.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=Math.random()*2-1}const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+at;s.buffer=nb;f.type='lowpass';f.frequency.value=fr;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(master);s.start(t);s.stop(t+d)}
 const sfx={tap(){tone(520,.05)},place(n){tone([0,880,700,560,440][n]||500,.12);tone(([0,880,700,560,440][n]||500)*1.5,.14,.07)},undo(){tone(300,.1,0,'square',.05,150)},slam(){noise(.25,0,.3,500);tone(140,.25,0,'square',.12,50)},
  roll(s){for(let t=0;t<s;t+=.055)noise(.06,t,.05+.12*t/s,900)},cheer(d=1.6){noise(d,0,.12,2400);noise(d,.1,.08,900)},
  fan(){[[523,0],[523,.13],[523,.26],[698,.39],[880,.65],[784,.85],[880,1.0],[1047,1.15]].forEach(([f,t],i)=>{const d=i>6?.7:.16;tone(f,d,t,'square',.07);tone(f/2,d,t,'triangle',.12);tone(f*.75,d,t,'square',.03)})},
  win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,i*.09,'square',.07))},alarm(){for(let i=0;i<8;i++)tone(i%2?330:466,.22,i*.24,'sawtooth',.07);noise(1.8,0,.06,300)},intro(){[196,196,262,330,392].forEach((f,i)=>{tone(f,.16,i*.12,'square',.07);tone(f/2,.16,i*.12,'triangle',.12)});noise(.4,.6,.2,700)}};
-function sndLabel(){$('snd').textContent=mute?'Sound off':'Sound on';$('snd').setAttribute('aria-pressed',!mute)}
+function sndLabel(){const off=mute||!vol,wave=off?'M9 3h1v1H9zM11 3h1v1h-1zM10 4h1v2h-1zM9 6h1v1H9zM11 6h1v1h-1z':vol<=50?'M8 4h1v2H8z':'M8 4h1v2H8zM9 2h1v1H9zM10 3h1v4h-1zM9 7h1v1H9z';
+ $('snd').innerHTML=`<svg viewBox="0 0 12 10" aria-hidden="true"><path d="M0 3h3v4H0zM3 2h1v6H3zM4 1h1v8H4zM5 0h1v10H5z${wave}"/></svg>`;$('snd').setAttribute('aria-label',off?'Sound off':`Sound ${vol}%`);$('snd').title=off?'Sound off':`Sound ${vol}%`;$('vol').value=mute?0:vol;$('volp').textContent=off?'Off':vol+'%';$('mut').textContent=off?'Turn on':'Mute'}
+function setVol(v){vol=v;mute=!v;LS.set('mute',mute);if(v)LS.set('vol',v);if(master)master.gain.value=v/100;sndLabel()}
+function volPop(open){const p=$('volpop');if(p.hidden!==open)return;p.hidden=!open;$('snd').setAttribute('aria-expanded',open);if(open){const b=$('snd').getBoundingClientRect();p.style.top=b.bottom+8+'px';p.style.right=Math.max(12,document.documentElement.clientWidth-b.right-4)+'px';$('vol').focus()}}
+addEventListener('pointerdown',e=>{if(!e.target.closest?.('#volpop,#snd'))volPop(false)});addEventListener('resize',()=>volPop(false));addEventListener('scroll',()=>volPop(false),{passive:true});
 
 /* ---------- state and storage ---------- */
 const S={view:'load',tours:[],tid:null,games:[],pool:[],setup:null,m:null,ro:false,mode:null,shown:{},hold:false,gamesReady:false};
@@ -342,7 +352,7 @@ function fxSize(){fw=Math.ceil(innerWidth/5);fh=Math.ceil(innerHeight/5);fx.widt
 function fxDraw(dt){if(!calm.matches)fxT+=dt*fxV;const a=rgb(rayC[0])>>>0,b=rgb(rayC[1])>>>0,u=new Uint32Array(img.data.buffer),o=fxT*.7;for(let i=0;i<u.length;i++)u[i]=((ang[i]+o)|0)&1?a:b;fc.putImageData(img,0,0);
  if(works&&!calm.matches&&Math.random()<dt*2.2){const x=Math.random()*fw,y=fh*(.1+Math.random()*.45),c=[...COL,'#fffaf0'][Math.random()*5|0];for(let i=0;i<34;i++){const q=i/34*6.283,v=30+Math.random()*26;fp.push({x,y,vx:Math.cos(q)*v,vy:Math.sin(q)*v-14,c,l:.7+Math.random()*.7})}if(Math.random()<.5)noise(.3,0,.06,500)}
  parts(fc,fp,dt,fh)}
-function show(html,colors){lastF??=document.activeElement;run++;S.parked=false;fxV=1;$('ovin').classList.remove('shake');rayC=colors;fp=[];works=false;$('ovin').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0;document.body.style.overflow='hidden';for(const e of document.querySelectorAll('main,.bar'))e.inert=true;fxSize();fxDraw(0);return run}
+function show(html,colors){volPop(false);lastF??=document.activeElement;run++;S.parked=false;fxV=1;$('ovin').classList.remove('shake');rayC=colors;fp=[];works=false;$('ovin').innerHTML=html;$('ov').hidden=false;$('ov').scrollTop=0;document.body.style.overflow='hidden';for(const e of document.querySelectorAll('main,.bar'))e.inert=true;fxSize();fxDraw(0);return run}
 function hide(){run++;S.parked=false;$('ov').hidden=true;document.body.style.overflow='';for(const e of document.querySelectorAll('main,.bar'))e.inert=false;lastF=null;const f=closeOv;closeOv=null;f?.()}
 const pause=ms=>calm.matches?Promise.resolve():wait(ms);
 const line=(p,n,txt,first)=>`<div class="ln ${first?'w1':''}" style="${cs(p.i)}"><span class="big">${ORD[n]}</span><img src="${url(p.hero,p.i)}" alt=""><span class="big nm">${esc(p.name)}</span><span class="big">${esc(txt)}</span></div>`;
@@ -389,6 +399,7 @@ async function playNews(){if(!tour()){S.hold=false;return}if(!fresh()){if(S.curt
  const p=reveal(e.g),me=run;await p;if(run!==me)return;done();S.parked=true;await wait(12000);if(run===me&&!$('ov').hidden)hide()}
 async function broadcast(){const t=tour();S.hold=true;curtain();if(art&&t.pass&&!ro()){if(await Promise.race([putPublic(t.pass),wait(12000)]))await wait(6000)}else await wait(900);S.mine=false;clearTimeout(nt);playNews()}
 addEventListener('pointerdown',()=>au(),true);
+document.addEventListener('toggle',e=>{if(e.target.id==='rules')LS.set('rules',e.target.open)},true);
 
 /* ---------- views ---------- */
 function render(){if(S.view==='tie'&&!curTie())S.view='hub';const f=document.activeElement?.id;document.body.classList.toggle('ro',ro());document.body.classList.toggle('v-title',S.view==='title'||S.view==='load');$('logo').hidden=!(S.view==='title'||S.view==='load');
@@ -410,7 +421,7 @@ hub(){const t=tour();if(!t)return'';const st=standings(),pl=played().length,n=S.
  ${ct?`<div class="crown"><h3>Tie-breaker: ${esc(ct.tie.name)}</h3><p>${pals(ct.tie.players).map(p=>esc(p.name)).join(' vs ')}, ${ct.g?`for ${ORD[ct.tie.place]} place in ${esc(ct.g.name)}`:'for the title'}</p>${linkOf(ct.tie.desc)?linkRow(ct.tie):''}<button class="b ed" data-a="tieplay" id="tieplay">Enter the result</button></div>`:all?`<div class="crown"><h3>${t.champ?(ch.length>1?'Champions: ':'Champion: ')+ch.map(p=>esc(p.name)).join(' & '):'Every game is played!'}</h3><button class="b huge" data-a="crown" id="crown">${t.champ?'Replay ceremony':'Crown the champion'}</button></div>`:''}
  <div class="hub"><div><div class="games">${!S.gamesReady?'<p class="note">Loading games…</p>':n?S.games.map(g=>gameCard(g,t)).join(''):`<div class="empty box"><div class="icons">${['pad','dice','car'].map(a=>`<img src="${artUrl(a)}" alt="">`).join('')}</div><h3>No games yet</h3><p>${ro()?'Games show up here once they are added.':'Add the first game to get the tournament going.'}</p><button class="b go huge ed" data-a="addg">Add game</button></div>`}</div>
  ${ro()||!S.gamesReady?'':`<section class="tbs box"><div class="tl"><h3>Tie-breakers</h3><button class="b" data-a="addtb" id="addtb">Add tie-breaker</button></div><p>Friends don’t see this list. If players tie, one of these is drawn at random to settle it.</p>${S.pool.length?`<ul>${S.pool.map(g=>`<li>${covImg(g)}<div><b>${esc(g.name)}</b>${linkRow(g)}</div>${icons(g)}</li>`).join('')}</ul>`:''}</section>`}</div>
- <aside class="sb box"><h3>Scoreboard</h3><ol>${st.map(p=>`<li><span class="big r">${pl?p.rank:'–'}</span><img src="${url(p.hero,p.i)}" alt=""><span><b>${esc(p.name)}</b><small>${p.c[1]} ${p.c[1]===1?'win':'wins'}</small></span><span class="big">${p.pts}</span></li>`).join('')}</ol><p>${pl} of ${n} games played. 1st gets 4 points, 2nd 3, 3rd 2, 4th 1. Level on points? ${S.pool.length?'A tie-breaker decides the title. Below that, most':'Most'} wins goes ahead, then most 2nd places.</p>
+ <aside class="sb box"><h3>Scoreboard</h3><ol>${st.map(p=>`<li><span class="big r">${pl?p.rank:'–'}</span><img src="${url(p.hero,p.i)}" alt=""><span><b>${esc(p.name)}</b><small>${p.c[1]} ${p.c[1]===1?'win':'wins'}</small></span><span class="big">${p.pts}</span></li>`).join('')}</ol><p>${pl} of ${n} games played.</p><details id="rules" ${LS.get('rules',false)?'open':''}><summary>Rules</summary><p>1st gets 4 points, 2nd 3, 3rd 2, 4th 1. Level on points? ${S.pool.length?'A tie-breaker decides the title. Below that, most':'Most'} wins goes ahead, then most 2nd places.</p></details>
  <div class="row" style="margin-top:8px;gap:0 8px">${n&&!S.watch?'<button class="b teal" data-a="share" id="share">Let friends watch</button>':''}<button class="t ed" data-a="edittour">Edit tournament</button>${pl&&!all?'<button class="t ed" data-a="crown">Finish now</button>':''}</div></aside></div>`},
 match(){const g=S.games.find(x=>x.id===S.m.gid),t=tour();if(!g||!t)return'';const m=S.m,pc=places(m,t.players),ok=ready(m,t.players);
  return`<button class="b" data-a="back" id="bk" style="margin-bottom:22px">Back to games</button><div class="match"><div class="info box">${covImg(g)}<div><h2>${esc(g.name)}</h2>${linkRow(g)}</div></div><div class="play box"><div class="tabs" role="group" aria-label="How to score"><button class="b" data-a="mode" data-m="order" id="mo" aria-pressed="${m.mode==='order'}">Finish order</button><button class="b" data-a="mode" data-m="score" id="ms" aria-pressed="${m.mode==='score'}">Count scores</button></div>
@@ -506,7 +517,7 @@ function watch(w){const same=S.watch&&S.watch.t.name===w.t.name&&S.watch.t.playe
 
 /* ---------- actions ---------- */
 const A={
-home(){if(S.view!=='load'){LS.set('join',null);goTitle()}},sound(){mute=!mute;LS.set('mute',mute);sndLabel();sfx.tap()},
+home(){if(S.view!=='load'){LS.set('join',null);goTitle()}},sound(){volPop($('volpop').hidden)},mut(){setVol(mute||!vol?Number(LS.get('vol',50))||50:0);sfx.place(1)},
 full(){(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>toast('Full screen isn’t available here.'))},
 new(){S.setup={name:'',theme:'arena',players:[{id:uid(),name:'',hero:'Knight'},{id:uid(),name:'',hero:'Wizard'}]};S.view='setup';render();scrollTo(0,0);$('tn').focus({preventScroll:true})},
 open(b){open(b.dataset.id)},
@@ -539,10 +550,11 @@ async crown(){const t=tour();if(!ro()&&!t.champ){const st=standings(),top=st.fil
 again(){ceremony()},ovback(){closeOv=()=>{S.view='hub';render()};hide()},respin(){A.ovback();if($('spin'))A.spin($('spin'))},ovclose(){hide()}};
 const champs=()=>standings().filter(p=>p.rank===1).map(p=>p.name).join(' & ');
 function live(){draft();const t=tour(),ok=ready(S.m,t.players),pc=places(S.m,t.players);for(const p of t.players)$('pl-'+p.id).textContent=ok?ORD[pc[p.id]]+', +'+(5-pc[p.id]):'\u00a0';$('savem').disabled=!ok;$('savem').textContent=ok?saveTxt(pc):'Show results';$('tmsg').textContent=ok?tieMsg(pc):'';$('keep').hidden=!ok||!canTie(pc)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(!['tapp','bump','sound','addp','rmp','savetour'].includes(a))sfx.tap();A[a]?.(b)});
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='tn')S.setup.name=t.value;else if(t.dataset.pn){S.setup.players[t.dataset.pn].name=t.value;place()}else if(t.dataset.s){S.m.scores[t.dataset.s]=t.value===''?0:Number(t.value);live()}else if(t.id==='low'){S.m.low=t.checked;live()}else if(t.dataset.tie){S.m.order[t.dataset.tie].tie=t.checked;draft();render()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(!['tapp','bump','mut','addp','rmp','savetour'].includes(a))sfx.tap();A[a]?.(b)});
+document.addEventListener('change',e=>{if(e.target.id==='vol')sfx.place(1)});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='vol')setVol(Number(t.value));else if(t.id==='tn')S.setup.name=t.value;else if(t.dataset.pn){S.setup.players[t.dataset.pn].name=t.value;place()}else if(t.dataset.s){S.m.scores[t.dataset.s]=t.value===''?0:Number(t.value);live()}else if(t.id==='low'){S.m.low=t.checked;live()}else if(t.dataset.tie){S.m.order[t.dataset.tie].tie=t.checked;draft();render()}});
 document.addEventListener('focusin',e=>{if(e.target.dataset?.s)e.target.select()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').hidden)$('ovbk')?A.ovback():hide()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('volpop').hidden){volPop(false);$('snd').focus()}if(e.key==='Escape'&&!$('ov').hidden)$('ovbk')?A.ovback():hide()});
 
 /* ---------- start ---------- */
 let rt;const szo=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{size();if(!$('ov').hidden)fxSize()},60)});
