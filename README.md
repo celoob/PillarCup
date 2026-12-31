@@ -5,7 +5,7 @@ A pixel-art tournament board for 2 to 4 players. The admin runs it, and anyone w
 ## What it does
 
 - 1st to 4th place give 4, 3, 2 and 1 points, and everyone watching sees each result revealed live.
-- 18 pixel heroes and 4 themes: Colosseum, New Year's, Haunted night and Sunset beach.
+- 22 pixel heroes and 4 themes: Colosseum, New Year's, Haunted night and Sunset beach.
 - Tie-breakers: the admin fills a list only they can see in the page. When players tie in a game, or for the title, one is drawn at random.
 
 ## Start it

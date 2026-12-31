@@ -156,7 +156,7 @@ input[type=password]{width:100%;border:0;background:var(--white);padding:10px 12
 const HEAD='',BODY='';
 {
 /* ---------- pixel art: left halves, mirrored ---------- */
-const PAL={k:'#1b1226',w:'#fffaf0',s:'#f2b888',g:'#b9c4d0',d:'#5d6b80',y:'#ffc62e',r:'#e0344a',b:'#7d4a2a',n:'#5cc04c',t:'#4fe0e0',o:'#f08a2c',p:'#f7a1b5'};
+const PAL={k:'#1b1226',w:'#fffaf0',s:'#f2b888',g:'#b9c4d0',d:'#5d6b80',y:'#ffc62e',r:'#e0344a',b:'#7d4a2a',n:'#5cc04c',t:'#4fe0e0',o:'#f08a2c',p:'#f7a1b5',e:'#2f7f3c'};
 const HERO={
 Knight:'......kk|....kkCC|...kggCC|..kggggg|..kggggg|..kgkkkk|..kgkwkk|..kggkkk|..kkgggg|.kCCkkkk|kgCCCCCC|kgkCCCCC|kskyyyyy|.kkcCCCC|..kddkkk|..kkkk..',
 Wizard:'.......k|......kC|.....kCC|....kCCC|...kCCCy|.kkCCCCC|kccccccc|..ksssss|..kskkss|..kskkss|..kwwwww|.kCwwwww|kCCkwwww|kskCCwww|.kkCCCCC|..kkkkkk',
@@ -167,7 +167,7 @@ Cat:'........|.kk.....|.kok....|.kpokkkk|.kpooooo|.koooooo|.kookkoo|.kookkoo|.kw
 Skeleton:'.....kkk|...kkwww|..kwwwww|..kwwwww|..kwkkkw|..kwkrkw|..kwkkkw|..kwwwwk|...kwwww|...kwkwk|.kCCCCCC|kwkCkkkw|kwkCwwww|.kkCkkkw|..kwwkkk|..kkkk..',
 Vampire:'........|....kkkk|..kkdddd|.kdddddd|.kdwwddd|.kwwwwwd|kkwkrwww|kwwkrwww|.kwwwwww|.kwwkkkk|kkkwwkwk|kCCkkkkr|kCCCkwwr|kCCCkwww|kCCCkddd|.kkkkkkk',
 Ninja:'........|....kkkk|..kkdddd|.kdddddd|.kCCCCCC|.kCCCCCC|.kssssss|.kskksss|.kskksss|.kdddddd|.kdddddd|..kkdddd|.kddkddd|kskdCCCC|.kkddddd|..kkkkk.',
-Pirate:'........|...kkkkk|..kCCCCC|.kCCCCww|kCCCCCwk|kCCCCCCw|kkkkkkkk|.kssssss|.kskksss|.kskksss|.kbssssp|.kbbbbbb|.kkbbkkk|kCkkbbbb|kskwwCCC|.kkkkkkk',
+Pirate:'................|......kkkk......|...kkkddddkkk...|..kdddwwwwdddk..|.kddddwkkwddddk.|kdddddwwwwdddddk|kkkkkkkkkkkkkkkk|.kCCCCCCCCCCCCk.|..kssssssssssk..|..kskksskkkksk..|..kskkssskkssk..|..kssssssssssk..|..kbsskkkkssbk..|...kbbbbbbbbk...|..kCCwwwwwwCCk..|..kkkkkkkkkkkk..',
 Alien:'........|...kkkkk|..knnnnn|.knnnnnn|knnnnnnn|knkknnnn|knkkkknn|knkwkknn|knnkkknn|.knnnnnn|..knnnkk|...knnnn|..kkkkkk|.kCCCCCC|knkCCCyy|.kkkkkkk',
 Dragon:'.kk.....|.kyk....|..kykkkk|..kCCCCC|.kCCCCCC|.kCwkCCC|.kCwkCCC|.kCCCCCC|..kCCCCC|..kCCkCC|..kkwkwk|kk.kCCCC|kck.kyyy|kcckCyyy|.kkkCyyy|..kkkkkk',
 Panda:'........|.kkk....|kkkkkkkk|kkkwwwww|.kwwwwww|.kwkkwww|kwkkkkww|kwkwkkww|kwkkkwww|kwwwwwkk|.kwwwwwk|..kkwwww|.kCCCCCC|kkkCCCCC|kkkwwwww|.kkkkkkk',
@@ -175,7 +175,11 @@ Astronaut:'........|...kkkkk|..kwwwww|.kwwkkkk|.kwkssss|.kwkskss|.kwkskss|.kwkss
 Viking:'.k......|kwk.....|kwwkkkkk|.kwkgggg|..kggggy|..kggggy|..kkkkkk|..ksssss|..kskkss|..kskkss|..koosss|..kooooo|.kkookkk|kCCkoooo|kskCkooo|.kkkkkkk',
 Pumpkin:'.......n|......kn|...kkkkn|..kooook|.kooooko|kooooooo|kookkooo|kokkkkoo|kooooook|kooooooo|kokkookk|kookkkkk|.kooookk|..kkoooo|..kCCCCC|...kkkkk',
 Penguin:'........|....kkkk|..kkdddd|.kdddddd|.kddwwdd|.kdwwwwd|.kdwkwww|.kdwkwww|.kdwwwoo|..kwwwoo|.kCCCCCC|kdkwwwww|kdkwwwww|kdkwwwww|.kkwwwww|..kooook',
-Slime:'........|........|........|......kk|....kkCC|...kCCCC|..kCwCCC|.kCwCCCC|.kCCkkCC|kCCCkkCC|kCCCkkCC|kCCppCCC|kCCCCCkk|kcCCCCCC|kccccccc|.kkkkkkk'};
+Slime:'........|........|........|......kk|....kkCC|...kCCCC|..kCwCCC|.kCwCCCC|.kCCkkCC|kCCCkkCC|kCCCkkCC|kCCppCCC|kCCCCCkk|kcCCCCCC|kccccccc|.kkkkkkk',
+Smiley:'.....kkk|...kkwww|..kwwwww|.kwwwwww|.kwwkkww|kwwwkkww|kwwwwwww|kwkwwwww|kwkkwwww|kwwkkkkk|kwwwwwww|.kwwwwww|.kwwwwww|..kwwwww|...kkwww|.....kkk',
+Lich:'......kk|....kkoo|...koooo|..kooooo|..koobbb|.koobkkk|.kobkwww|.kobkttw|.kobkttw|.koobwwk|.kooobwk|..kkoobb|.kooCCCC|kwooooob|kwkooooo|.kkkkkkk',
+'Energy bat':'........|......k.|..k..kyk|.kyk.kyy|kyykkyyy|kyoyywky|koyoywky|koyoyyyy|kyoyoykk|kykyokwk|kk.kyoyy|k...kyyy|....kyCC|.....kCC|......kC|.......k',
+Champagne:'.....kssssk.....|......kyyk......|......kyyk......|......kyyk......|.....keneek.....|....kenneeek....|..kkkkkeekkkkk..|..kwwwwkkwkkwk..|..kwwwwkkwkkwk..|..kwkkwkkwwwwk..|..kwkkwkkwwwwk..|..kkkkkeekkkkk..|...keneeeeeek...|...kCCCCCCCCk...|...kCwwwwwwCk...|...kkkkkkkkkk...'};
 const ART={
 pad:['#17807e','........|........|........|..kkkk..|.kwwwwkk|kwwkwwww|kwkkkwww|kwwkwwww|kwwwwwww|kwwwkkkk|kwwk....|.kk.....'],
 dice:['#2f6fd0','........|.kkkkkkk|kwwwwwww|kwrrwwww|kwrrwwww|kwwwwwww|kwwwwwwr|kwwwwwwr|kwwwwwww|kwrrwwww|kwrrwwww|kwwwwwww|kggggggg|.kkkkkkk'],
@@ -189,7 +193,7 @@ const CUP='.kkkkkkk|kkyyyyyy|k.kywyyy|k.kywyyy|k.kywyyy|k.kyyyyy|.kkyyyyy|...kyy
 const COL=['#e8485a','#3d8fe8','#57bd52','#ffc62e'],DARK=['#a5243c','#2458a8','#2f7f3c','#c98212'],CT=['#1b1226','#1b1226','#1b1226','#1b1226'];
 const heroes=Object.keys(HERO),arts=Object.keys(ART),cache={};
 function sprite(str,ci=0){const key=str+ci;if(cache[key])return cache[key];const r=str.split('|'),c=document.createElement('canvas');c.width=16;c.height=16;const x=c.getContext('2d'),oy=Math.max(0,(16-r.length)>>1)*(r.length<16?1:0);
- r.forEach((l,y)=>{for(let i=0;i<8;i++){const ch=l[i];if(!ch||ch==='.')continue;x.fillStyle=ch==='C'?COL[ci]:ch==='c'?DARK[ci]:PAL[ch];x.fillRect(i,y+oy,1,1);x.fillRect(15-i,y+oy,1,1)}});return cache[key]=c}
+ r.forEach((l,y)=>{for(let i=0,full=l.length>8;i<l.length;i++){const ch=l[i];if(!ch||ch==='.')continue;x.fillStyle=ch==='C'?COL[ci]:ch==='c'?DARK[ci]:PAL[ch];x.fillRect(i,y+oy,1,1);if(!full)x.fillRect(15-i,y+oy,1,1)}});return cache[key]=c}
 const hero=(h,ci)=>sprite(HERO[h]||HERO.Knight,ci);const urls={};
 const url=(h,ci)=>urls[h+ci]??=hero(h,ci).toDataURL();
 const cupUrl=()=>urls.cup??=sprite(CUP).toDataURL();
