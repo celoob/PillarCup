@@ -1,0 +1,16 @@
+services:
+  pillar-cup:
+    build: .
+    image: pillar-cup
+    ports:
+      - "${HOST_PORT:-8080}:8080"
+    environment:
+      ADMIN_USER: ${ADMIN_USER:?Set ADMIN_USER in the .env file}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in the .env file}
+    volumes:
+      - pillar-cup-data:/data
+    init: true
+    restart: unless-stopped
+
+volumes:
+  pillar-cup-data:
